@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Bid Manager - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .header .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .label {
+            color: #6b7280;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #4338ca, #6d28d9);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .input-group input {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 1rem;
+            min-width: 120px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .bids-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .bids-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .bids-header h2 {
+            color: #374151;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .last-updated {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .bids-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .bid-item {
+            display: grid;
+            grid-template-columns: auto 1fr auto auto auto;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+            border-radius: 16px;
+            border-left: 4px solid #4f46e5;
+            transition: all 0.3s ease;
+        }
+
+        .bid-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .bid-rank {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4f46e5;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .bid-rank.top-1 { color: #fbbf24; }
+        .bid-rank.top-2 { color: #9ca3af; }
+        .bid-rank.top-3 { color: #f59e0b; }
+
+        .bid-customer {
+            font-weight: 600;
+            color: #374151;
+            font-size: 1.2rem;
+        }
+
+        .bid-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #059669;
+        }
+
+        .bid-time {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        .bid-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+
+        .empty-state .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4f46e5;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+
+            .controls-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .bid-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .bids-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔥 Facebook Bid Manager</h1>
+        <p class="subtitle">Quản lý bid Facebook một cách thông minh và hiệu quả</p>
+    </div>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="number" id="totalBids">0</div>
+                <div class="label">Tổng số bids</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="highestBid">0₫</div>
+                <div class="label">Bid cao nhất</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="activeBidders">0</div>
+                <div class="label">Người tham gia</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="controls-row">
+                <button class="btn btn-primary" onclick="refreshData()">
+                    🔄 Làm mới
+                </button>
+                <button class="btn btn-secondary" onclick="exportData()">
+                    📊 Xuất dữ liệu
+                </button>
+                <div class="input-group">
+                    <label>Hiển thị:</label>
+                    <input type="number" id="limitInput" value="20" min="1" max="100">
+                    <button class="btn btn-primary" onclick="updateLimit()">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bids-container">
+            <div class="bids-header">
+                <h2>🏆 Bảng xếp hạng</h2>
+                <div class="last-updated" id="lastUpdated">
+                    Cập nhật: <span id="updateTime">--:--</span>
+                </div>
+            </div>
+            
+            <div id="bidsContent">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Đang tải dữ liệu...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        let bidsData = [];
+        let currentLimit = 20;
+
+        // Tải dữ liệu khi page load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshData();
+            
+            // Auto refresh mỗi 30 giây
+            setInterval(refreshData, 30000);
+        });
+
+        // Làm mới dữ liệu
+        async function refreshData() {
+            try {
+                const response = await fetch('/api/bids');
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                bidsData = await response.json();
+                updateStats();
+                displayBids();
+                updateLastUpdated();
+                
+                showNotification('Đã cập nhật dữ liệu thành công!', 'success');
+            } catch (error) {
+                console.error('Lỗi tải dữ liệu:', error);
+                showNotification('Lỗi tải dữ liệu!', 'error');
+                
+                document.getElementById('bidsContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">❌</div>
+                        <h3>Không thể tải dữ liệu</h3>
+                        <p>Vui lòng kiểm tra kết nối và thử lại</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Cập nhật thống kê
+        function updateStats() {
+            const totalBids = bidsData.length;
+            const highestBid = totalBids > 0 ? Math.max(...bidsData.map(bid => bid.bid_amount)) : 0;
+            const uniqueBidders = new Set(bidsData.map(bid => bid.customer_name)).size;
+
+            document.getElementById('totalBids').textContent = totalBids.toLocaleString('vi-VN');
+            document.getElementById('highestBid').textContent = highestBid.toLocaleString('vi-VN') + '₫';
+            document.getElementById('activeBidders').textContent = uniqueBidders.toLocaleString('vi-VN');
+        }
+
+        // Hiển thị danh sách bids
+        function displayBids() {
+            const content = document.getElementById('bidsContent');
+            
+            if (bidsData.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📊</div>
+                        <h3>Chưa có bid nào</h3>
+                        <p>Hãy bắt đầu nhận bid từ Facebook Messenger!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sắp xếp theo bid amount (cao nhất trước)
+            const sortedBids = [...bidsData]
+                .sort((a, b) => b.bid_amount - a.bid_amount)
+                .slice(0, currentLimit);
+
+            const html = `
+                <div class="bids-list">
+                    ${sortedBids.map((bid, index) => {
+                        const rank = index + 1;
+                        let rankClass = '';
+                        let rankEmoji = `#${rank}`;
+                        
+                        if (rank === 1) {
+                            rankClass = 'top-1';
+                            rankEmoji = '🥇';
+                        } else if (rank === 2) {
+                            rankClass = 'top-2';
+                            rankEmoji = '🥈';
+                        } else if (rank === 3) {
+                            rankClass = 'top-3';
+                            rankEmoji = '🥉';
+                        }
+
+                        return `
+                            <div class="bid-item">
+                                <div class="bid-rank ${rankClass}">${rankEmoji}</div>
+                                <div class="bid-customer">${bid.customer_name}</div>
+                                <div class="bid-amount">${bid.bid_amount.toLocaleString('vi-VN')}₫</div>
+                                <div class="bid-time">${bid.bid_time}</div>
+                                <div class="bid-actions">
+                                    <button class="btn btn-secondary" onclick="copyBidInfo('${bid.customer_name}', ${bid.bid_amount}, '${bid.bid_time}')">
+                                        📋 Copy
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            content.innerHTML = html;
+        }
+
+        // Copy thông tin bid
+        function copyBidInfo(name, amount, time) {
+            const text = `🔥 TOP ${name} - ${amount.toLocaleString('vi-VN')}₫ - ${time}`;
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Đã copy thông tin bid!', 'success');
+            }).catch(() => {
+                showNotification('Không thể copy!', 'error');
+            });
+        }
+
+        // Cập nhật limit hiển thị
+        function updateLimit() {
+            const input = document.getElementById('limitInput');
+            const newLimit = parseInt(input.value);
+            
+            if (newLimit > 0 && newLimit <= 100) {
+                currentLimit = newLimit;
+                displayBids();
+                showNotification(`Hiển thị ${currentLimit} bid hàng đầu`, 'success');
+            } else {
+                showNotification('Vui lòng nhập số từ 1-100', 'error');
+            }
+        }
+
+        // Xuất dữ liệu
+        function exportData() {
+            if (bidsData.length === 0) {
+                showNotification('Không có dữ liệu để xuất!', 'error');
+                return;
+            }
+
+            const csv = bidsData.map(bid => 
+                `"${bid.customer_name}","${bid.bid_amount}","${bid.bid_time}","${bid.created_at}"`
+            ).join('\n');
+            
+            const header = 'Tên khách hàng,Số tiền bid,Thời gian bid,Ngày tạo\n';
+            const csvContent = header + csv;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `facebook_bids_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Đã xuất dữ liệu thành công!', 'success');
+        }
+
+        // Cập nhật thời gian
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('vi-VN', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('updateTime').textContent = timeString;
+        }
+
+        // Hiển thị thông báo
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 'r':
+                        e.preventDefault();
+                        refreshData();
+                        break;
+                    case 'e':
+                        e.preventDefault();
+                        exportData();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
